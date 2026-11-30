@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Informasi Petani Kopi Giri Mekar</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header" id="beranda">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <span class="brand-badge">Kelompok Tani Giri Mekar Senang</span>
+        <h1 class="site-title">Sistem Informasi Petani Kopi Giri Mekar</h1>
+        <p class="site-subtitle">Pengelolaan data petani, luas lahan, dan hasil panen kopi.</p>
+      </div>
+
+      <!-- Menu Navigasi -->
+      <nav class="main-nav" aria-label="Navigasi Utama">
+        <ul class="nav-list">
+          <li><a href="#beranda" class="nav-link active">Beranda</a></li>
+          <li><a href="#data-petani" class="nav-link">Data Petani</a></li>
+          <li><a href="#data-panen" class="nav-link">Data Panen</a></li>
+          <li><a href="#kontak" class="nav-link">Kontak</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Ringkasan Beranda -->
+    <section class="summary-strip" aria-label="Ringkasan Statistik">
+      <div class="summary-card">
+        <span class="summary-label">Total Petani</span>
+        <strong class="summary-value" id="total-petani">0</strong>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Total Luas Lahan</span>
+        <strong class="summary-value" id="total-luas">0 ha</strong>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Total Hasil Panen</span>
+        <strong class="summary-value" id="total-panen">0 kg</strong>
+      </div>
+    </section>
+
+    <!-- Bagian Data Petani: Form + Tabel + Pencarian -->
+    <section class="panel" id="data-petani">
+      <div class="section-head">
+        <h2>Data Petani Kopi</h2>
+        <p>Input data petani baru atau cari data petani berdasarkan nama.</p>
+      </div>
+
+      <!-- Pesan Notifikasi -->
+      <div id="notifikasi" class="alert hidden" role="status" aria-live="polite"></div>
+
+      <div class="petani-grid">
+        <!-- Form Input Data Petani -->
+        <form id="form-petani" class="card form-card" novalidate>
+          <h3>Form Input Data Petani</h3>
+
+          <div class="form-group">
+            <label for="nama-petani">Nama Petani <span class="required">*</span></label>
+            <input type="text" id="nama-petani" name="nama_petani" placeholder="Contoh: Asep Suryana" required />
+          </div>
+
+          <div class="form-group">
+            <label for="id-petani">NIK atau ID Petani <span class="required">*</span></label>
+            <input type="text" id="id-petani" name="id_petani" placeholder="Contoh: GM-004 atau 3204..." required />
+          </div>
+
+          <div class="form-group">
+            <label for="alamat-petani">Alamat <span class="required">*</span></label>
+            <textarea id="alamat-petani" name="alamat" rows="3" placeholder="Contoh: Kp. Giri Mekar RT 02/RW 05" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="luas-lahan">Luas Lahan (hektare) <span class="required">*</span></label>
+            <input type="number" id="luas-lahan" name="luas_lahan" step="0.01" min="0.01" placeholder="Contoh: 1.5" required />
+          </div>
+
+          <button type="submit" id="btn-simpan" class="btn btn-primary">Simpan</button>
+        </form>
+
+        <!-- Tabel & Pencarian Data Petani -->
+        <div class="card table-card">
+          <div class="table-toolbar">
+            <h3>Daftar Data Petani</h3>
+            <div class="search-box">
+              <label for="cari-nama" class="sr-only">Cari Petani Berdasarkan Nama</label>
+              <input type="search" id="cari-nama" placeholder="Cari berdasarkan nama petani..." />
+              <button type="button" id="btn-reset-cari" class="btn btn-secondary">Reset</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" id="tabel-petani">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>ID Petani</th>
+                  <th>Nama Petani</th>
+                  <th>Alamat</th>
+                  <th>Luas Lahan</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-petani">
+                <!-- Diisi dinamis lewat JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian Data Panen & Grafik Luas Lahan + Data Panen -->
+    <section class="panel" id="data-panen">
+      <div class="section-head">
+        <h2>Data Panen &amp; Grafik Monitoring</h2>
+        <p>Visualisasi perbandingan luas lahan (ha) dan hasil panen (kg) petani kopi Giri Mekar.</p>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card chart-card">
+          <h3>Grafik Luas Lahan Petani (Hektare)</h3>
+          <div class="chart-wrapper">
+            <canvas id="grafik-luas-lahan"></canvas>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <h3>Grafik Data Hasil Panen (Kilogram)</h3>
+          <div class="chart-wrapper">
+            <canvas id="grafik-data-panen"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card table-card mt-20">
+        <h3>Rekap Data Panen Terbaru</h3>
+        <div class="table-responsive">
+          <table class="data-table" id="tabel-panen">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>ID Petani</th>
+                <th>Nama Petani</th>
+                <th>Periode Panen</th>
+                <th>Hasil Panen (kg)</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-panen">
+              <!-- Diisi dinamis lewat JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian Kontak -->
+    <section class="panel" id="kontak">
+      <div class="section-head">
+        <h2>Kontak Kelompok Tani</h2>
+        <p>Informasi sekretariat dan kontak koordinasi Kelompok Petani Giri Mekar Senang.</p>
+      </div>
+
+      <div class="contact-box card">
+        <p><strong>Kelompok:</strong> Kelompok Petani Giri Mekar Senang</p>
+        <p><strong>Lokasi:</strong> Kawasan Perkebunan Kopi Giri Mekar, Kabupaten Bandung</p>
+        <p><strong>Email Sekretariat:</strong> sekretariat@kopigirimekar.id</p>
+        <p><strong>Telepon / WhatsApp:</strong> +62 812-3456-7890</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 Sistem Informasi Petani Kopi Giri Mekar. Hak cipta dilindungi.</p>
+    </div>
+  </footer>
+
+  <script src="../javascript/app.js"></script>
+</body>
+</html>
